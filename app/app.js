@@ -83,7 +83,7 @@ async function send(message) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'Qwen/Qwen2.5-7B-Instruct-AWQ',
+        model: 'qwen2.5-7b-instruct',
         messages: history.map((m) => ({ role: m.role, content: m.content })),
         stream: true,
         temperature: 0.7,

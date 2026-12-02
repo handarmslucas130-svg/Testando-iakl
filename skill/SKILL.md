@@ -7,11 +7,11 @@ description: Operate the free Kaggle AI Server project (vLLM + Qwen2.5 on Kaggle
 
 ## Visão geral
 
-Projeto 100% gratuito: notebook Kaggle serve um LLM (default Qwen2.5-7B-Instruct-AWQ) via vLLM + tunnel Cloudflare, exposto como API OpenAI-compatible. Web app (HTML/JS puro) no GitHub Pages faz requisições e tem cards de sugestões de prompts.
+Projeto 100% gratuito: notebook Kaggle serve um LLM (default Qwen2.5-7B-Instruct GGUF Q4_K_M) via llama-server pré-compilado (dataset Kaggle) + tunnel Cloudflare, exposto como API OpenAI-compatible. Web app (HTML/JS puro) no GitHub Pages faz requisições e tem cards de sugestões de prompts.
 
 ## Arquivos-chave
 
-- `server/kaggle_serve.ipynb` — notebook.
+- `server/kaggle_serve.ipynb` — notebook (usa dataset `alexandreev/llama-server-cuda-build-kaggle`).
 - `app/index.html`, `app/style.css`, `app/app.js` — web app.
 - `.github/workflows/pages.yml` — deploy Pages.
 - `mcp-server/` — MCP server opcional.

@@ -25,10 +25,11 @@ Servidor de IA **100% gratuito** rodando no Kaggle (GPU gratuita) + web app para
 
 1. Crie conta no Kaggle e verifique o telefone (necessário para GPU + internet).
 2. Kaggle → **Create → Notebook → File → Import Notebook** → suba `server/kaggle_serve.ipynb`.
-3. No painel direito: **Accelerator = GPU T4 x1** (ou x2), **Internet = On**.
-4. Edite a célula de config (modelo, etc.) se quiser.
-5. **Run All**. Aguarde ~5-8 min.
-6. Copie a URL impressa: `https://xxxx.trycloudflare.com/v1`.
+3. **Anexe o dataset** `alexandreev/llama-server-cuda-build-kaggle` (painel direito → Add Data → pesquise e adicione). É o runtime `llama-server` pré-compilado (CUDA 12.8, T4).
+4. No painel direito: **Accelerator = GPU T4 x1** (ou x2), **Internet = On**.
+5. Edite a célula de config (modelo, etc.) se quiser.
+6. **Run All**. Aguarde ~5-10 min (download do modelo ~4.7GB + start).
+7. Copie a URL impressa: `https://xxxx.trycloudflare.com/v1`.
 
 ### 2. Web app
 
@@ -50,12 +51,9 @@ cd app && python -m http.server 8080
 
 ## Modelo default
 
-`Qwen/Qwen2.5-7B-Instruct-AWQ` (4-bit, ~5GB, roda em 1 T4 de 16GB).
+`Qwen/Qwen2.5-7B-Instruct-GGUF` → arquivo `qwen2.5-7b-instruct-q4_k_m.gguf` (~4.7GB, Q4_K_M, roda em 1 T4 de 16GB).
 
-Para trocar, edite `MODEL` no notebook. Sugestões:
-- Leve: `Qwen/Qwen2.5-3B-Instruct`
-- Código: `Qwen/Qwen2.5-Coder-7B-Instruct-AWQ`
-- Visão: `Qwen/Qwen2.5-VL-7B-Instruct-AWQ`
+Para trocar, edite `MODEL_REPO` / `MODEL_FILE` na célula 2. Outros GGUF compatíveis (ex.: Qwen2.5-Coder-7B-Instruct-GGUF, Qwen2.5-3B-Instruct-GGUF).
 
 ## Limitações (Kaggle)
 
