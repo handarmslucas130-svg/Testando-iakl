@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kaggle AI Chat</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🧠 Kaggle AI Chat</div>
+    <button id="settingsBtn" class="icon-btn" aria-label="Configurações">⚙️</button>
+  </header>
+
+  <main class="container">
+    <section id="setupCard" class="card setup-card">
+      <h2>Conectar ao servidor</h2>
+      <p>Cole a URL do seu servidor Kaggle (ex.: <code>https://xxxx.trycloudflare.com/v1</code>).</p>
+      <div class="row">
+        <input id="serverUrl" type="url" placeholder="https://xxxx.trycloudflare.com/v1" />
+        <button id="saveUrl" class="primary">Salvar</button>
+      </div>
+      <p class="hint" id="statusText">Não conectado.</p>
+    </section>
+
+    <section id="suggestions" class="suggestions">
+      <h3>Sugestões de prompts</h3>
+      <div class="cards">
+        <button class="card suggestion" data-prompt="Explique como funciona atenção (attention) em transformers em 3 frases simples.">💡 Explicar conceito</button>
+        <button class="card suggestion" data-prompt="Escreva uma função Python que calcula o fatorial de forma recursiva e iterativa, com docstring.">🐍 Código Python</button>
+        <button class="card suggestion" data-prompt="Resuma o texto a seguir em 5 bullet points:\n\n[Paste seu texto aqui]">📝 Resumir texto</button>
+        <button class="card suggestion" data-prompt="Traduza o texto a seguir para inglês natural:\n\n[Paste seu texto aqui]">🌐 Traduzir</button>
+        <button class="card suggestion" data-prompt="Revise o código abaixo e aponte bugs e melhorias:\n\n[Paste seu código aqui]">🐛 Revisar código</button>
+        <button class="card suggestion" data-prompt="Gere 5 ideias de nomes criativos para um app de produtividade.">✨ Ideias de nomes</button>
+      </div>
+    </section>
+
+    <section id="chat" class="chat"></section>
+
+    <form id="inputForm" class="input-bar">
+      <textarea id="input" rows="1" placeholder="Digite sua mensagem..."></textarea>
+      <button type="submit" class="primary" id="sendBtn">Enviar</button>
+    </form>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
