@@ -12,7 +12,7 @@
 <body>
   <div class="app">
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="sidebar-top">
         <div class="brand">
           <span class="logo">✦</span>
@@ -36,10 +36,12 @@
         <button class="side-btn" data-open="config">⚙️ Configurações</button>
       </div>
     </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- MAIN -->
     <main class="main">
       <header class="main-header">
+        <button class="hamburger" id="hamburgerBtn" aria-label="Menu">☰</button>
         <div class="chat-title" id="chatTitle">Novo chat</div>
         <div class="model-chip" id="modelBadge">modelo: —</div>
       </header>
@@ -49,8 +51,9 @@
       <div id="attachments" class="attachments"></div>
 
       <form id="inputForm" class="input-bar">
-        <button type="button" id="attachBtn" class="icon-btn" title="Anexar">📎</button>
+        <button type="button" id="attachBtn" class="icon-btn" title="Anexar" aria-label="Anexar arquivo">📎</button>
         <textarea id="input" rows="1" placeholder="Como posso ajudar hoje?"></textarea>
+        <button type="button" id="stopBtn" class="stop-btn hidden" aria-label="Parar geração">■</button>
         <button type="submit" class="send-btn" id="sendBtn" aria-label="Enviar">↑</button>
       </form>
       <input type="file" id="fileInput" multiple hidden accept="image/*,video/*,.txt,.md,.json,.csv,.py,.js,.html,.css" />
@@ -62,7 +65,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h2>Mídia & Arquivos</h2>
-        <button class="modal-close" data-close="media">✕</button>
+        <button class="modal-close" data-close="media" aria-label="Fechar">✕</button>
       </div>
       <p class="modal-hint">Faça upload de fotos, vídeos e arquivos de texto. Clique em “Anexar” para incluir no chat.</p>
       <div class="upload-zone" id="uploadZone">
@@ -78,10 +81,10 @@
     <div class="modal-card">
       <div class="modal-header">
         <h2>Configurações</h2>
-        <button class="modal-close" data-close="config">✕</button>
+        <button class="modal-close" data-close="config" aria-label="Fechar">✕</button>
       </div>
       <div class="config-block">
-        <label>Servidor Kaggle (URL)</label>
+        <label for="serverUrl">Servidor Kaggle (URL)</label>
         <div class="row">
           <input id="serverUrl" type="url" placeholder="https://xxxx.trycloudflare.com/v1" />
           <button id="saveUrl" class="primary">Salvar</button>
@@ -89,7 +92,7 @@
         <p class="hint" id="statusText">Não conectado.</p>
       </div>
       <div class="config-block">
-        <label>Modelo (LLM)</label>
+        <label for="modelSelect">Modelo (LLM)</label>
         <div class="row">
           <select id="modelSelect"></select>
           <button id="refreshModels" class="secondary">Atualizar</button>

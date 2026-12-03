@@ -1,4 +1,6 @@
-const $ = (sel) => document.querySelector(sel);
+/* ============================================================
+   Neon AI · Chat — app logic
+   ============================================================ */
 
 // ---------- State ----------
 const STORAGE_KEY = 'neon-ai-server-url';
@@ -11,6 +13,7 @@ let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
 let selectedAgent = localStorage.getItem(AGENT_KEY) || 'assistant';
 let selectedModel = localStorage.getItem(MODEL_KEY) || '';
 let isStreaming = false;
+let abortController = null;
 let attachments = [];
 let mediaItems = [];
 
@@ -31,10 +34,12 @@ const AGENTS = [
 ];
 
 // ---------- Elements ----------
+const $ = (sel) => document.querySelector(sel);
 const chat = $('#chat');
 const input = $('#input');
 const form = $('#inputForm');
 const sendBtn = $('#sendBtn');
+const stopBtn = $('#stopBtn');
 const serverUrlInput = $('#serverUrl');
 const statusText = $('#statusText');
 const modelBadge = $('#modelBadge');
@@ -43,13 +48,36 @@ const agentList = $('#agentList');
 const historyList = $('#historyList');
 const modelSelect = $('#modelSelect');
 const chatTitle = $('#chatTitle');
+const sidebar = $('#sidebar');
+const sidebarOverlay = $('#sidebarOverlay');
+const hamburgerBtn = $('#hamburgerBtn');
 
-// ---------- Status ----------
+// ---------- Helpers ----------
 function setStatus(msg, cls = '') {
   statusText.textContent = msg;
   statusText.className = 'hint ' + cls;
 }
 
+function setStreamingUI(on) {
+  isStreaming = on;
+  sendBtn.disabled = on;
+  stopBtn.classList.toggle('hidden', !on);
+  if (on) input.disabled = true; else input.disabled = false;
+}
+
+// ---------- Sidebar (mobile) ----------
+function openSidebar() {
+  sidebar.classList.add('open');
+  sidebarOverlay.classList.add('show');
+}
+function closeSidebar() {
+  sidebar.classList.remove('open');
+  sidebarOverlay.classList.remove('show');
+}
+hamburgerBtn.addEventListener('click', openSidebar);
+sidebarOverlay.addEventListener('click', closeSidebar);
+
+// ---------- Status / Config ----------
 function saveUrl() {
   const v = serverUrlInput.value.trim().replace(/\/+$/, '');
   if (!v) { setStatus('URL vazia.', 'err'); return; }
@@ -70,7 +98,7 @@ function closeModal(name) {
   const el = document.getElementById('modal' + name.charAt(0).toUpperCase() + name.slice(1));
   if (el) el.classList.add('hidden');
 }
-document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => openModal(b.dataset.open)));
+document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => { openModal(b.dataset.open); closeSidebar(); }));
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
 document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); }));
 
@@ -112,7 +140,7 @@ function renderAgents() {
     item.className = 'agent-item' + (a.id === selectedAgent ? ' active' : '');
     item.innerHTML = `<span class="agent-dot"></span><span>${a.icon} ${a.name}</span>`;
     item.title = a.desc;
-    item.addEventListener('click', () => selectAgent(a.id));
+    item.addEventListener('click', () => { selectAgent(a.id); closeSidebar(); });
     agentList.appendChild(item);
   });
 }
@@ -165,7 +193,7 @@ function renderAttachments() {
   attachments.forEach((a, i) => {
     const chip = document.createElement('div');
     chip.className = 'attachment-chip';
-    chip.innerHTML = `${a.name} <button data-i="${i}">✕</button>`;
+    chip.innerHTML = `${a.name} <button data-i="${i}" aria-label="Remover">✕</button>`;
     chip.querySelector('button').addEventListener('click', () => {
       attachments.splice(i, 1);
       renderAttachments();
@@ -204,8 +232,8 @@ function renderMedia() {
     const item = document.createElement('div');
     item.className = 'media-item';
     let preview = '';
-    if (m.type.startsWith('image/')) preview = `<img src="${m.url}" alt="${m.name}" />`;
-    else if (m.type.startsWith('video/')) preview = `<video src="${m.url}" muted></video>`;
+    if (m.type.startsWith('image/')) preview = `<img src="${m.url}" alt="${m.name}" loading="lazy" />`;
+    else if (m.type.startsWith('video/')) preview = `<video src="${m.url}" muted playsinline></video>`;
     else preview = `<div style="height:120px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;padding:10px;text-align:center;">📄 ${m.name}</div>`;
     item.innerHTML = `${preview}<div class="media-info"><span class="media-name" title="${m.name}">${m.name}</span><button>Anexar</button></div>`;
     item.querySelector('button').addEventListener('click', () => attachMedia(m));
@@ -220,7 +248,6 @@ function attachMedia(m) {
     addAttachment({ name: m.name, type: 'text', content: m.content });
   }
   closeModal('media');
-  switchToChat();
 }
 
 mediaInput.addEventListener('change', (e) => { handleFiles(e.target.files); e.target.value = ''; });
@@ -230,14 +257,13 @@ uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag
 uploadZone.addEventListener('drop', (e) => { e.preventDefault(); uploadZone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
 $('#attachBtn').addEventListener('click', () => fileInput.click());
 
-// ---------- Send ----------
-function switchToChat() { /* noop placeholder */ }
-
+// ---------- Send / Stop ----------
 async function send(message) {
   if (!serverUrl) { setStatus('Configure a URL do servidor primeiro.', 'err'); openModal('config'); return; }
   if (isStreaming) return;
-  isStreaming = true;
-  sendBtn.disabled = true;
+
+  abortController = new AbortController();
+  setStreamingUI(true);
 
   let userContent = message;
   const textAtts = attachments.filter((a) => a.type === 'text' || !(a.type || '').startsWith('image'));
@@ -273,6 +299,7 @@ async function send(message) {
         temperature: 0.7,
         max_tokens: 1024,
       }),
+      signal: abortController.signal,
     });
     if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()));
     const reader = res.body.getReader();
@@ -301,7 +328,11 @@ async function send(message) {
       }
     }
   } catch (err) {
-    assistantDiv.textContent = '❌ Erro: ' + err.message;
+    if (err.name === 'AbortError') {
+      assistantDiv.textContent = (full || '') + '\n\n⏹ Interrompido pelo usuário.';
+    } else {
+      assistantDiv.textContent = '❌ Erro: ' + err.message;
+    }
   } finally {
     assistantDiv.classList.remove('streaming');
     if (full) {
@@ -311,10 +342,11 @@ async function send(message) {
     }
     attachments = [];
     renderAttachments();
-    isStreaming = false;
-    sendBtn.disabled = false;
+    abortController = null;
+    setStreamingUI(false);
     input.value = '';
     autoResize();
+    input.focus();
   }
 }
 
@@ -330,6 +362,10 @@ input.addEventListener('keydown', (e) => {
     e.preventDefault();
     form.requestSubmit();
   }
+});
+
+stopBtn.addEventListener('click', () => {
+  if (abortController) abortController.abort();
 });
 
 // ---------- Config extras ----------
@@ -348,6 +384,7 @@ $('#newChatBtn').addEventListener('click', () => {
   renderHistoryList();
   chatTitle.textContent = 'Novo chat';
   input.focus();
+  closeSidebar();
 });
 
 // ---------- Init ----------
