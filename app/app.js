@@ -189,6 +189,42 @@ if (modelSelect2) modelSelect2.addEventListener('change', (e) => syncModel(e.tar
 $('#refreshModels').addEventListener('click', refreshModels);
 $('#saveUrl').addEventListener('click', saveUrl);
 
+// ---------- Suggested free models ----------
+const SUGGESTED_MODELS = [
+  'Qwen/Qwen2.5-7B-Instruct',
+  'Qwen/Qwen2.5-3B-Instruct',
+  'Qwen/Qwen2.5-1.5B-Instruct',
+  'meta-llama/Llama-3.1-8B-Instruct',
+  'meta-llama/Llama-3.2-3B-Instruct',
+  'mistralai/Mistral-7B-Instruct-v0.3',
+  'google/gemma-2-9b-it',
+  'google/gemma-2-2b-it',
+  'microsoft/Phi-3.5-mini-instruct',
+  'deepseek-ai/DeepSeek-R1-Distill-Qwen-7B',
+  'HuggingFaceH4/zephyr-7b-beta',
+  'tiiuae/falcon-7b-instruct',
+];
+
+function renderSuggestedModels() {
+  const el = $('#suggestedModels');
+  if (!el) return;
+  el.innerHTML = '';
+  SUGGESTED_MODELS.forEach((name) => {
+    const item = document.createElement('div');
+    item.className = 'suggested-item';
+    item.innerHTML = `<span class="plus">+</span> ${name}`;
+    item.addEventListener('click', () => {
+      if (models.some((m) => m.name === name)) return;
+      const id = 'm' + Date.now() + Math.random().toString(36).slice(2, 6);
+      models.push({ id, name, url: '' });
+      localStorage.setItem('neon-ai-models', JSON.stringify(models));
+      renderModelsList();
+      populateSelects();
+    });
+    el.appendChild(item);
+  });
+}
+
 // ---------- Agents ----------
 function renderAgents() {
   agentList.innerHTML = '';
@@ -455,6 +491,7 @@ sidebarOverlay.addEventListener('click', closeSidebar);
 // ---------- Init ----------
 populateSelects();
 renderModelsList();
+renderSuggestedModels();
 const am = activeModel();
 if (am && am.url) serverUrl = am.url;
 serverUrlInput.value = serverUrl;

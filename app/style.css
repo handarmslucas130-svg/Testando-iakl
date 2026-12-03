@@ -461,6 +461,24 @@ button.secondary:hover { border-color: var(--accent); color: var(--text); }
 }
 .model-row button:hover { background: var(--bg); }
 
+/* ---------- Suggested models ---------- */
+.suggested-models { display: flex; flex-wrap: wrap; gap: 6px; }
+.suggested-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.suggested-item:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.suggested-item .plus { font-weight: 700; }
+
 /* ---------- Upload / Media ---------- */
 .upload-zone {
   border: 1.5px dashed var(--border);
