@@ -12,6 +12,12 @@ let serverUrl = localStorage.getItem(STORAGE_KEY) || '';
 let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
 let selectedAgent = localStorage.getItem(AGENT_KEY) || 'assistant';
 let selectedModel = localStorage.getItem(MODEL_KEY) || '';
+let models = JSON.parse(localStorage.getItem('neon-ai-models') || 'null');
+if (!Array.isArray(models) || models.length === 0) {
+  models = [{ id: 'm0', name: selectedModel || 'Qwen2.5-7B-Instruct', url: serverUrl || '' }];
+  localStorage.setItem('neon-ai-models', JSON.stringify(models));
+}
+if (!models.some((m) => m.id === selectedModel)) selectedModel = models[0].id;
 let isStreaming = false;
 let abortController = null;
 let attachments = [];
@@ -100,40 +106,83 @@ document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('cli
 document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); }));
 
 // ---------- Models ----------
-function populateSelects(ids) {
+function activeModel() { return models.find((m) => m.id === selectedModel) || models[0]; }
+
+function populateSelects() {
   [modelSelect, modelSelect2].forEach((sel) => {
     if (!sel) return;
     sel.innerHTML = '';
-    if (ids.length === 0) ids = [selectedModel || 'default'];
-    ids.forEach((id) => {
+    models.forEach((m) => {
       const opt = document.createElement('option');
-      opt.value = id; opt.textContent = id;
-      if (id === selectedModel) opt.selected = true;
+      opt.value = m.id; opt.textContent = m.name;
+      if (m.id === selectedModel) opt.selected = true;
       sel.appendChild(opt);
     });
-    sel.value = selectedModel || ids[0];
+    sel.value = selectedModel;
   });
-  if (!selectedModel && ids.length) selectedModel = ids[0];
 }
 
 async function refreshModels() {
-  if (!serverUrl) return;
+  const m = activeModel();
+  if (!m || !m.url) { setStatus('Modelo sem URL configurada.', 'err'); return; }
+  serverUrl = m.url;
+  localStorage.setItem(STORAGE_KEY, serverUrl);
+  serverUrlInput.value = serverUrl;
   try {
     const res = await fetch(serverUrl + '/models');
     const json = await res.json();
-    const ids = (json.data || []).map((m) => m.id);
-    populateSelects(ids);
+    const ids = (json.data || []).map((x) => x.id);
+    setStatus('Conectado: ' + serverUrl + (ids.length ? ' · ' + ids[0] : ''), 'ok');
   } catch (e) {
-    setStatus('Falha ao listar modelos: ' + e.message, 'err');
+    setStatus('Falha ao conectar: ' + e.message, 'err');
   }
 }
 
 function syncModel(value) {
   selectedModel = value;
   localStorage.setItem(MODEL_KEY, selectedModel);
-  if (modelSelect) modelSelect.value = selectedModel;
-  if (modelSelect2) modelSelect2.value = selectedModel;
+  populateSelects();
+  const m = activeModel();
+  if (m && m.url) serverUrl = m.url;
+  localStorage.setItem(STORAGE_KEY, serverUrl);
+  serverUrlInput.value = serverUrl;
 }
+
+// ---------- Models list (config) ----------
+function renderModelsList() {
+  const el = $('#modelsList');
+  if (!el) return;
+  el.innerHTML = '';
+  models.forEach((m) => {
+    const row = document.createElement('div');
+    row.className = 'model-row';
+    row.innerHTML = `<span class="model-row-name">${m.name}</span><span class="model-row-url">${m.url || 'sem URL'}</span><button title="Remover">✕</button>`;
+    row.querySelector('button').addEventListener('click', () => {
+      if (models.length <= 1) return;
+      models = models.filter((x) => x.id !== m.id);
+      if (selectedModel === m.id) selectedModel = models[0].id;
+      localStorage.setItem('neon-ai-models', JSON.stringify(models));
+      localStorage.setItem(MODEL_KEY, selectedModel);
+      populateSelects();
+      renderModelsList();
+      syncModel(selectedModel);
+    });
+    el.appendChild(row);
+  });
+}
+
+$('#addModelBtn').addEventListener('click', () => {
+  const name = $('#newModelName').value.trim();
+  const url = $('#newModelUrl').value.trim().replace(/\/+$/, '');
+  if (!name) { setStatus('Informe o nome do modelo.', 'err'); return; }
+  const id = 'm' + Date.now();
+  models.push({ id, name, url });
+  localStorage.setItem('neon-ai-models', JSON.stringify(models));
+  $('#newModelName').value = '';
+  $('#newModelUrl').value = '';
+  renderModelsList();
+  populateSelects();
+});
 
 if (modelSelect) modelSelect.addEventListener('change', (e) => syncModel(e.target.value));
 if (modelSelect2) modelSelect2.addEventListener('change', (e) => syncModel(e.target.value));
@@ -306,7 +355,7 @@ async function send(message) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: selectedModel || 'default',
+        model: (activeModel() && activeModel().name) || 'default',
         messages,
         stream: true,
         temperature: 0.7,
@@ -404,6 +453,10 @@ hamburgerBtn.addEventListener('click', openSidebar);
 sidebarOverlay.addEventListener('click', closeSidebar);
 
 // ---------- Init ----------
+populateSelects();
+renderModelsList();
+const am = activeModel();
+if (am && am.url) serverUrl = am.url;
 serverUrlInput.value = serverUrl;
 if (serverUrl) refreshModels();
 autoResize();

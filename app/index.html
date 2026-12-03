@@ -110,11 +110,21 @@
         <p class="hint" id="statusText">Não conectado.</p>
       </div>
       <div class="config-block">
-        <label for="modelSelect2">Modelo (LLM)</label>
+        <label for="modelSelect2">Modelo ativo (LLM)</label>
         <div class="row">
           <select id="modelSelect2"></select>
           <button id="refreshModels" class="secondary">Atualizar</button>
         </div>
+      </div>
+      <div class="config-block">
+        <label>Modelos cadastrados</label>
+        <div id="modelsList" class="models-list"></div>
+        <div class="row" style="margin-top:8px;">
+          <input id="newModelName" type="text" placeholder="Nome do modelo (ex.: Llama-3.1-8B)" />
+          <input id="newModelUrl" type="url" placeholder="URL do servidor (https://.../v1)" />
+          <button id="addModelBtn" class="primary">Adicionar</button>
+        </div>
+        <p class="hint">Cadastre vários servidores (Kaggle) e alterne entre eles. Modelos sugeridos: Qwen2.5-3B, Llama-3.1-8B, Mistral-7B, Gemma-2-9B.</p>
       </div>
       <div class="config-block">
         <label>Histórico</label>

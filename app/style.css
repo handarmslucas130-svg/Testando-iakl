@@ -436,6 +436,31 @@ button.secondary:hover { border-color: var(--accent); color: var(--text); }
 .hint.ok { color: var(--accent); }
 .hint.err { color: var(--danger); }
 
+/* ---------- Models list ---------- */
+.models-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
+.model-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+.model-row .model-row-name { flex: 1; font-weight: 500; }
+.model-row .model-row-url { flex: 2; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-row button {
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.model-row button:hover { background: var(--bg); }
+
 /* ---------- Upload / Media ---------- */
 .upload-zone {
   border: 1.5px dashed var(--border);
