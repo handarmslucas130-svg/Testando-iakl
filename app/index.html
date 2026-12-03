@@ -3,44 +3,85 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Kaggle AI Chat</title>
+<title>Neon AI · Kaggle Server</title>
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
   <header class="topbar">
-    <div class="brand">🧠 Kaggle AI Chat</div>
-    <button id="settingsBtn" class="icon-btn" aria-label="Configurações">⚙️</button>
+    <div class="brand">
+      <span class="logo">⬡</span>
+      <span class="brand-text">NEON <span class="accent">AI</span></span>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="chat">💬 Chat</button>
+      <button class="tab" data-tab="agents">🤖 Agentes</button>
+      <button class="tab" data-tab="media">📁 Mídia</button>
+      <button class="tab" data-tab="config">⚙️ Config</button>
+    </nav>
   </header>
 
   <main class="container">
-    <section id="setupCard" class="card setup-card">
-      <h2>Conectar ao servidor</h2>
-      <p>Cole a URL do seu servidor Kaggle (ex.: <code>https://xxxx.trycloudflare.com/v1</code>).</p>
-      <div class="row">
-        <input id="serverUrl" type="url" placeholder="https://xxxx.trycloudflare.com/v1" />
-        <button id="saveUrl" class="primary">Salvar</button>
+    <!-- CHAT -->
+    <section id="tab-chat" class="panel active">
+      <div class="chat-header">
+        <div class="agent-badge" id="agentBadge">Assistente</div>
+        <div class="model-badge" id="modelBadge">modelo: —</div>
       </div>
-      <p class="hint" id="statusText">Não conectado.</p>
+      <section id="chat" class="chat"></section>
+      <div id="attachments" class="attachments"></div>
+      <form id="inputForm" class="input-bar">
+        <textarea id="input" rows="1" placeholder="Digite sua mensagem... (Enter envia, Shift+Enter quebra linha)"></textarea>
+        <button type="button" id="attachBtn" class="icon-btn" title="Anexar arquivo">📎</button>
+        <button type="submit" class="primary" id="sendBtn">Enviar ⚡</button>
+      </form>
+      <input type="file" id="fileInput" multiple hidden accept="image/*,video/*,.txt,.md,.json,.csv,.py,.js,.html,.css" />
     </section>
 
-    <section id="suggestions" class="suggestions">
-      <h3>Sugestões de prompts</h3>
-      <div class="cards">
-        <button class="card suggestion" data-prompt="Explique como funciona atenção (attention) em transformers em 3 frases simples.">💡 Explicar conceito</button>
-        <button class="card suggestion" data-prompt="Escreva uma função Python que calcula o fatorial de forma recursiva e iterativa, com docstring.">🐍 Código Python</button>
-        <button class="card suggestion" data-prompt="Resuma o texto a seguir em 5 bullet points:\n\n[Paste seu texto aqui]">📝 Resumir texto</button>
-        <button class="card suggestion" data-prompt="Traduza o texto a seguir para inglês natural:\n\n[Paste seu texto aqui]">🌐 Traduzir</button>
-        <button class="card suggestion" data-prompt="Revise o código abaixo e aponte bugs e melhorias:\n\n[Paste seu código aqui]">🐛 Revisar código</button>
-        <button class="card suggestion" data-prompt="Gere 5 ideias de nomes criativos para um app de produtividade.">✨ Ideias de nomes</button>
-      </div>
+    <!-- AGENTS -->
+    <section id="tab-agents" class="panel">
+      <h2 class="section-title">Escolha um agente</h2>
+      <p class="hint">O agente define o comportamento (system prompt) do assistente.</p>
+      <div id="agentGrid" class="grid"></div>
     </section>
 
-    <section id="chat" class="chat"></section>
+    <!-- MEDIA -->
+    <section id="tab-media" class="panel">
+      <h2 class="section-title">Mídia & Arquivos</h2>
+      <p class="hint">Faça upload de fotos, vídeos e arquivos de texto. Clique em "Anexar ao chat" para incluir no próximo envio.</p>
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="mediaInput" multiple accept="image/*,video/*,.txt,.md,.json,.csv,.py,.js,.html,.css" />
+        <div class="upload-label">Arraste arquivos aqui ou clique para selecionar</div>
+      </div>
+      <div id="mediaGrid" class="media-grid"></div>
+    </section>
 
-    <form id="inputForm" class="input-bar">
-      <textarea id="input" rows="1" placeholder="Digite sua mensagem..."></textarea>
-      <button type="submit" class="primary" id="sendBtn">Enviar</button>
-    </form>
+    <!-- CONFIG -->
+    <section id="tab-config" class="panel">
+      <div class="card">
+        <h2>Conectar ao servidor</h2>
+        <p class="hint">Cole a URL do seu servidor Kaggle (ex.: <code>https://xxxx.trycloudflare.com/v1</code>).</p>
+        <div class="row">
+          <input id="serverUrl" type="url" placeholder="https://xxxx.trycloudflare.com/v1" />
+          <button id="saveUrl" class="primary">Salvar</button>
+        </div>
+        <p class="hint" id="statusText">Não conectado.</p>
+      </div>
+      <div class="card">
+        <h2>Modelo (LLM)</h2>
+        <p class="hint">Modelo servido pelo servidor Kaggle.</p>
+        <div class="row">
+          <select id="modelSelect"></select>
+          <button id="refreshModels" class="secondary">Atualizar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Histórico</h2>
+        <button id="clearHistory" class="secondary">Limpar histórico do chat</button>
+      </div>
+    </section>
   </main>
 
   <script src="app.js"></script>
