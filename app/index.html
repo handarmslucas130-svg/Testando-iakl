@@ -3,86 +3,104 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Neon AI · Kaggle Server</title>
+<title>Neon AI · Chat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="bg-grid"></div>
-  <div class="bg-glow"></div>
-
-  <header class="topbar">
-    <div class="brand">
-      <span class="logo">⬡</span>
-      <span class="brand-text">NEON <span class="accent">AI</span></span>
-    </div>
-    <nav class="tabs">
-      <button class="tab active" data-tab="chat">💬 Chat</button>
-      <button class="tab" data-tab="agents">🤖 Agentes</button>
-      <button class="tab" data-tab="media">📁 Mídia</button>
-      <button class="tab" data-tab="config">⚙️ Config</button>
-    </nav>
-  </header>
-
-  <main class="container">
-    <!-- CHAT -->
-    <section id="tab-chat" class="panel active">
-      <div class="chat-header">
-        <div class="agent-badge" id="agentBadge">Assistente</div>
-        <div class="model-badge" id="modelBadge">modelo: —</div>
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <span class="logo">✦</span>
+          <span class="brand-text">Neon AI</span>
+        </div>
+        <button id="newChatBtn" class="new-chat">+ Novo chat</button>
       </div>
+
+      <div class="sidebar-section">
+        <div class="section-label">Agentes</div>
+        <div id="agentList" class="agent-list"></div>
+      </div>
+
+      <div class="sidebar-section grow">
+        <div class="section-label">Histórico</div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="side-btn" data-open="media">📁 Mídia</button>
+        <button class="side-btn" data-open="config">⚙️ Configurações</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <header class="main-header">
+        <div class="chat-title" id="chatTitle">Novo chat</div>
+        <div class="model-chip" id="modelBadge">modelo: —</div>
+      </header>
+
       <section id="chat" class="chat"></section>
+
       <div id="attachments" class="attachments"></div>
+
       <form id="inputForm" class="input-bar">
-        <textarea id="input" rows="1" placeholder="Digite sua mensagem... (Enter envia, Shift+Enter quebra linha)"></textarea>
-        <button type="button" id="attachBtn" class="icon-btn" title="Anexar arquivo">📎</button>
-        <button type="submit" class="primary" id="sendBtn">Enviar ⚡</button>
+        <button type="button" id="attachBtn" class="icon-btn" title="Anexar">📎</button>
+        <textarea id="input" rows="1" placeholder="Como posso ajudar hoje?"></textarea>
+        <button type="submit" class="send-btn" id="sendBtn" aria-label="Enviar">↑</button>
       </form>
       <input type="file" id="fileInput" multiple hidden accept="image/*,video/*,.txt,.md,.json,.csv,.py,.js,.html,.css" />
-    </section>
+    </main>
+  </div>
 
-    <!-- AGENTS -->
-    <section id="tab-agents" class="panel">
-      <h2 class="section-title">Escolha um agente</h2>
-      <p class="hint">O agente define o comportamento (system prompt) do assistente.</p>
-      <div id="agentGrid" class="grid"></div>
-    </section>
-
-    <!-- MEDIA -->
-    <section id="tab-media" class="panel">
-      <h2 class="section-title">Mídia & Arquivos</h2>
-      <p class="hint">Faça upload de fotos, vídeos e arquivos de texto. Clique em "Anexar ao chat" para incluir no próximo envio.</p>
+  <!-- MODAL: Mídia -->
+  <div id="modalMedia" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Mídia & Arquivos</h2>
+        <button class="modal-close" data-close="media">✕</button>
+      </div>
+      <p class="modal-hint">Faça upload de fotos, vídeos e arquivos de texto. Clique em “Anexar” para incluir no chat.</p>
       <div class="upload-zone" id="uploadZone">
         <input type="file" id="mediaInput" multiple accept="image/*,video/*,.txt,.md,.json,.csv,.py,.js,.html,.css" />
         <div class="upload-label">Arraste arquivos aqui ou clique para selecionar</div>
       </div>
       <div id="mediaGrid" class="media-grid"></div>
-    </section>
+    </div>
+  </div>
 
-    <!-- CONFIG -->
-    <section id="tab-config" class="panel">
-      <div class="card">
-        <h2>Conectar ao servidor</h2>
-        <p class="hint">Cole a URL do seu servidor Kaggle (ex.: <code>https://xxxx.trycloudflare.com/v1</code>).</p>
+  <!-- MODAL: Config -->
+  <div id="modalConfig" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Configurações</h2>
+        <button class="modal-close" data-close="config">✕</button>
+      </div>
+      <div class="config-block">
+        <label>Servidor Kaggle (URL)</label>
         <div class="row">
           <input id="serverUrl" type="url" placeholder="https://xxxx.trycloudflare.com/v1" />
           <button id="saveUrl" class="primary">Salvar</button>
         </div>
         <p class="hint" id="statusText">Não conectado.</p>
       </div>
-      <div class="card">
-        <h2>Modelo (LLM)</h2>
-        <p class="hint">Modelo servido pelo servidor Kaggle.</p>
+      <div class="config-block">
+        <label>Modelo (LLM)</label>
         <div class="row">
           <select id="modelSelect"></select>
           <button id="refreshModels" class="secondary">Atualizar</button>
         </div>
       </div>
-      <div class="card">
-        <h2>Histórico</h2>
+      <div class="config-block">
+        <label>Histórico</label>
         <button id="clearHistory" class="secondary">Limpar histórico do chat</button>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
