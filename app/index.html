@@ -6,7 +6,7 @@
 <title>Neon AI · Chat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -14,11 +14,18 @@
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-top">
-        <div class="brand">
-          <span class="logo">✦</span>
-          <span class="brand-text">Neon AI</span>
-        </div>
-        <button id="newChatBtn" class="new-chat">+ Novo chat</button>
+        <button id="newChatBtn" class="new-chat">
+          <span class="plus">+</span> Novo chat
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <input type="text" id="searchInput" placeholder="Buscar conversas..." />
+      </div>
+
+      <div class="sidebar-section grow">
+        <div class="section-label">Conversas</div>
+        <div id="historyList" class="history-list"></div>
       </div>
 
       <div class="sidebar-section">
@@ -26,14 +33,16 @@
         <div id="agentList" class="agent-list"></div>
       </div>
 
-      <div class="sidebar-section grow">
-        <div class="section-label">Histórico</div>
-        <div id="historyList" class="history-list"></div>
-      </div>
-
       <div class="sidebar-bottom">
         <button class="side-btn" data-open="media">📁 Mídia</button>
         <button class="side-btn" data-open="config">⚙️ Configurações</button>
+        <div class="user-row">
+          <div class="avatar">U</div>
+          <div class="user-info">
+            <div class="user-name">Usuário</div>
+            <div class="user-plan">Plano gratuito</div>
+          </div>
+        </div>
       </div>
     </aside>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -42,20 +51,29 @@
     <main class="main">
       <header class="main-header">
         <button class="hamburger" id="hamburgerBtn" aria-label="Menu">☰</button>
-        <div class="chat-title" id="chatTitle">Novo chat</div>
-        <div class="model-chip" id="modelBadge">modelo: —</div>
+        <div class="model-selector">
+          <select id="modelSelect" aria-label="Modelo"></select>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" data-open="config" title="Configurações" aria-label="Configurações">⚙️</button>
+        </div>
       </header>
 
       <section id="chat" class="chat"></section>
 
       <div id="attachments" class="attachments"></div>
 
-      <form id="inputForm" class="input-bar">
-        <button type="button" id="attachBtn" class="icon-btn" title="Anexar" aria-label="Anexar arquivo">📎</button>
-        <textarea id="input" rows="1" placeholder="Como posso ajudar hoje?"></textarea>
-        <button type="button" id="stopBtn" class="stop-btn hidden" aria-label="Parar geração">■</button>
-        <button type="submit" class="send-btn" id="sendBtn" aria-label="Enviar">↑</button>
-      </form>
+      <div class="input-wrapper">
+        <form id="inputForm" class="input-bar">
+          <button type="button" id="attachBtn" class="icon-btn" title="Anexar arquivo" aria-label="Anexar">📎</button>
+          <textarea id="input" rows="1" placeholder="Envie uma mensagem..."></textarea>
+          <button type="button" id="stopBtn" class="stop-btn hidden" aria-label="Parar geração">■</button>
+          <button type="submit" class="send-btn" id="sendBtn" aria-label="Enviar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </form>
+        <p class="input-hint">O modelo pode cometer erros. Considere verificar informações importantes.</p>
+      </div>
       <input type="file" id="fileInput" multiple hidden accept="image/*,video/*,.txt,.md,.json,.csv,.py,.js,.html,.css" />
     </main>
   </div>
@@ -92,9 +110,9 @@
         <p class="hint" id="statusText">Não conectado.</p>
       </div>
       <div class="config-block">
-        <label for="modelSelect">Modelo (LLM)</label>
+        <label for="modelSelect2">Modelo (LLM)</label>
         <div class="row">
-          <select id="modelSelect"></select>
+          <select id="modelSelect2"></select>
           <button id="refreshModels" class="secondary">Atualizar</button>
         </div>
       </div>

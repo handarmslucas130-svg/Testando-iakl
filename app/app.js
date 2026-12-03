@@ -1,5 +1,5 @@
 /* ============================================================
-   Neon AI · Chat — app logic
+   Neon AI · Chat — app logic (ChatGPT-inspired)
    ============================================================ */
 
 // ---------- State ----------
@@ -19,17 +19,17 @@ let mediaItems = [];
 
 // ---------- Agents ----------
 const AGENTS = [
-  { id: 'assistant', name: 'Assistente', icon: '✦', desc: 'Assistente geral', color: '#d97757',
+  { id: 'assistant', name: 'Assistente geral', icon: '✦', desc: 'Respostas claras e úteis',
     system: 'Você é um assistente útil, claro e objetivo. Responda em português do Brasil.' },
-  { id: 'coder', name: 'Programador', icon: '⌘', desc: 'Código e técnica', color: '#2f7d4f',
+  { id: 'coder', name: 'Programador', icon: '⌘', desc: 'Código e técnica',
     system: 'Você é um engenheiro de software sênior. Forneça código correto, bem comentado e explicações técnicas em português.' },
-  { id: 'translator', name: 'Tradutor', icon: '🌐', desc: 'Tradução natural', color: '#6b5b95',
+  { id: 'translator', name: 'Tradutor', icon: '🌐', desc: 'Tradução natural',
     system: 'Você é um tradutor profissional. Traduza com naturalidade, preservando tom e contexto.' },
-  { id: 'summarizer', name: 'Resumidor', icon: '¶', desc: 'Resumos concisos', color: '#b8860b',
+  { id: 'summarizer', name: 'Resumidor', icon: '¶', desc: 'Resumos concisos',
     system: 'Você resume textos em bullet points claros e concisos, em português.' },
-  { id: 'creative', name: 'Criativo', icon: '✧', desc: 'Ideias e brainstorm', color: '#c05299',
+  { id: 'creative', name: 'Criativo', icon: '✧', desc: 'Ideias e brainstorm',
     system: 'Você é um brainstormer criativo. Gere ideias originais e variadas em português.' },
-  { id: 'tutor', name: 'Tutor', icon: '◎', desc: 'Explicações didáticas', color: '#3a6ea5',
+  { id: 'tutor', name: 'Tutor', icon: '◎', desc: 'Explicações didáticas',
     system: 'Você é um tutor didático. Explique passo a passo, com exemplos simples, em português.' },
 ];
 
@@ -42,12 +42,12 @@ const sendBtn = $('#sendBtn');
 const stopBtn = $('#stopBtn');
 const serverUrlInput = $('#serverUrl');
 const statusText = $('#statusText');
-const modelBadge = $('#modelBadge');
+const modelBadge = null;
 const attachmentsEl = $('#attachments');
 const agentList = $('#agentList');
 const historyList = $('#historyList');
 const modelSelect = $('#modelSelect');
-const chatTitle = $('#chatTitle');
+const modelSelect2 = $('#modelSelect2');
 const sidebar = $('#sidebar');
 const sidebarOverlay = $('#sidebarOverlay');
 const hamburgerBtn = $('#hamburgerBtn');
@@ -62,10 +62,9 @@ function setStreamingUI(on) {
   isStreaming = on;
   sendBtn.disabled = on;
   stopBtn.classList.toggle('hidden', !on);
-  if (on) input.disabled = true; else input.disabled = false;
+  input.disabled = on;
 }
 
-// ---------- Sidebar (mobile) ----------
 function openSidebar() {
   sidebar.classList.add('open');
   sidebarOverlay.classList.add('show');
@@ -74,8 +73,6 @@ function closeSidebar() {
   sidebar.classList.remove('open');
   sidebarOverlay.classList.remove('show');
 }
-hamburgerBtn.addEventListener('click', openSidebar);
-sidebarOverlay.addEventListener('click', closeSidebar);
 
 // ---------- Status / Config ----------
 function saveUrl() {
@@ -103,32 +100,43 @@ document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('cli
 document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); }));
 
 // ---------- Models ----------
+function populateSelects(ids) {
+  [modelSelect, modelSelect2].forEach((sel) => {
+    if (!sel) return;
+    sel.innerHTML = '';
+    if (ids.length === 0) ids = [selectedModel || 'default'];
+    ids.forEach((id) => {
+      const opt = document.createElement('option');
+      opt.value = id; opt.textContent = id;
+      if (id === selectedModel) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.value = selectedModel || ids[0];
+  });
+  if (!selectedModel && ids.length) selectedModel = ids[0];
+}
+
 async function refreshModels() {
   if (!serverUrl) return;
   try {
     const res = await fetch(serverUrl + '/models');
     const json = await res.json();
     const ids = (json.data || []).map((m) => m.id);
-    modelSelect.innerHTML = '';
-    if (ids.length === 0) ids.push(selectedModel || 'default');
-    ids.forEach((id) => {
-      const opt = document.createElement('option');
-      opt.value = id; opt.textContent = id;
-      if (id === selectedModel) opt.selected = true;
-      modelSelect.appendChild(opt);
-    });
-    if (!selectedModel && ids.length) selectedModel = ids[0];
-    modelSelect.value = selectedModel;
-    modelBadge.textContent = selectedModel || ids[0];
+    populateSelects(ids);
   } catch (e) {
     setStatus('Falha ao listar modelos: ' + e.message, 'err');
   }
 }
-modelSelect.addEventListener('change', () => {
-  selectedModel = modelSelect.value;
+
+function syncModel(value) {
+  selectedModel = value;
   localStorage.setItem(MODEL_KEY, selectedModel);
-  modelBadge.textContent = selectedModel;
-});
+  if (modelSelect) modelSelect.value = selectedModel;
+  if (modelSelect2) modelSelect2.value = selectedModel;
+}
+
+if (modelSelect) modelSelect.addEventListener('change', (e) => syncModel(e.target.value));
+if (modelSelect2) modelSelect2.addEventListener('change', (e) => syncModel(e.target.value));
 $('#refreshModels').addEventListener('click', refreshModels);
 $('#saveUrl').addEventListener('click', saveUrl);
 
@@ -138,7 +146,7 @@ function renderAgents() {
   AGENTS.forEach((a) => {
     const item = document.createElement('div');
     item.className = 'agent-item' + (a.id === selectedAgent ? ' active' : '');
-    item.innerHTML = `<span class="agent-dot"></span><span>${a.icon} ${a.name}</span>`;
+    item.innerHTML = `${a.icon} ${a.name}`;
     item.title = a.desc;
     item.addEventListener('click', () => { selectAgent(a.id); closeSidebar(); });
     agentList.appendChild(item);
@@ -155,11 +163,11 @@ renderAgents();
 // ---------- History list ----------
 function renderHistoryList() {
   historyList.innerHTML = '';
-  const users = history.filter((m) => m.role === 'user').slice(-12).reverse();
+  const users = history.filter((m) => m.role === 'user').slice(-20).reverse();
   users.forEach((m) => {
     const item = document.createElement('div');
     item.className = 'history-item';
-    item.textContent = m.content.slice(0, 40) || 'Novo chat';
+    item.textContent = m.content.slice(0, 46) || 'Novo chat';
     historyList.appendChild(item);
   });
 }
@@ -168,7 +176,12 @@ function renderHistoryList() {
 function addMsg(role, text = '') {
   const div = document.createElement('div');
   div.className = 'msg ' + role;
-  div.textContent = text;
+  if (role === 'user') {
+    div.innerHTML = `<span class="msg-inner"></span>`;
+    div.querySelector('.msg-inner').textContent = text;
+  } else {
+    div.textContent = text;
+  }
   chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
   return div;
@@ -234,7 +247,7 @@ function renderMedia() {
     let preview = '';
     if (m.type.startsWith('image/')) preview = `<img src="${m.url}" alt="${m.name}" loading="lazy" />`;
     else if (m.type.startsWith('video/')) preview = `<video src="${m.url}" muted playsinline></video>`;
-    else preview = `<div style="height:120px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;padding:10px;text-align:center;">📄 ${m.name}</div>`;
+    else preview = `<div style="height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;padding:10px;text-align:center;">📄 ${m.name}</div>`;
     item.innerHTML = `${preview}<div class="media-info"><span class="media-name" title="${m.name}">${m.name}</span><button>Anexar</button></div>`;
     item.querySelector('button').addEventListener('click', () => attachMedia(m));
     mediaGrid.appendChild(item);
@@ -382,10 +395,13 @@ $('#newChatBtn').addEventListener('click', () => {
   localStorage.removeItem(HISTORY_KEY);
   renderHistory();
   renderHistoryList();
-  chatTitle.textContent = 'Novo chat';
   input.focus();
   closeSidebar();
 });
+
+// sidebar mobile
+hamburgerBtn.addEventListener('click', openSidebar);
+sidebarOverlay.addEventListener('click', closeSidebar);
 
 // ---------- Init ----------
 serverUrlInput.value = serverUrl;
